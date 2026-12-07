@@ -558,3 +558,4 @@ html.onb header.hdr,html.onb nav,html.onb #pill{display:none!important}html.onb 
 #pmy{text-align:left}#pmy option{text-align:left;text-align-last:left}
 .xnr{display:flex;align-items:center;gap:6px;min-width:0}.xnr .xn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xnr .rtg{flex:none;margin-left:0}
 .rph .rnew{width:min(var(--pw,100%),100%);min-width:0;justify-self:start}
+.xr2 .rtg{margin-left:0}

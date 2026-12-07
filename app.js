@@ -332,7 +332,7 @@ function recRow(r){const f=r.f||"m",fd=x=>dFmt.format(new Date(+x.slice(0,4),+x.
 function recRange(r){const fd=x=>dFmt.format(new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10))),st=recStart(r),en=r.end!==undefined?r.end:(r.to?(()=>{const [y,o]=r.to.split("-").map(Number);return r.to+"-"+String(new Date(y,o,0).getDate()).padStart(2,"0")})():"");
   return "Dal "+fd(st)+(en?" al "+fd(en):" senza scadenza")}
 function recRow2(r){const inc=r.t==="in",ic=inc?S.ci.find(c=>c.n===r.c):null,cn=inc?(r.c||"Entrata"):r.c,bg=inc?(ic?ic.c:"#34c28a"):(COL[r.c]||"#8892a6"),em=inc?(ic?ic.e:"\u{1F4B6}"):(CEMO[r.c]||"\u{1F3F7}️");
-  return `<li class="row xr" data-recedit="${r.id}"><span class="xic" style="background:${bg}"><span class="cem" aria-hidden="true">${esc(em)}</span></span><span class="xl xsw"><span class="xcat">${esc(cn)}</span><span class="xnr"><span class="xn">${esc(r.d)}</span><i class="rtg">${inc?"Entrata":"Spesa"} ${({m:"mensile",q:"trimestrale",s:"semestrale",y:"annuale"})[r.f||"m"]||"mensile"}</i></span></span><span class="amt">${inc?"+":"-"}${eur2(r.a)}</span></li>`}
+  return `<li class="row xr" data-recedit="${r.id}"><span class="xic" style="background:${bg}"><span class="cem" aria-hidden="true">${esc(em)}</span></span><span class="xl xsw"><span class="xcat">${esc(cn)}</span><span class="xn">${esc(r.d)}</span></span><span class="xr2"><i class="rtg">${inc?"Entrata":"Spesa"} ${({m:"mensile",q:"trimestrale",s:"semestrale",y:"annuale"})[r.f||"m"]||"mensile"}</i><span class="amt">${inc?"+":"-"}${eur2(r.a)}</span></span></li>`}
 const FQG={m:"Mensili",q:"Trimestrali",s:"Semestrali",y:"Annuali"};
 let rf={q:""};
 function rFilt(list){const q=(rf.q||"").trim().toLowerCase();return q?list.filter(r=>(r.d+" "+(r.c||"")+" "+eur2(r.a)+" "+String(cvd(r.a)).replace(".",",")).toLowerCase().includes(q)):list}
@@ -662,7 +662,7 @@ function renderSal(){setTimeout(lockHome,0);
 function updPh(){}
 function renderSalEd(){
   const Y=+$("month").value.slice(0,4);$("syr").innerHTML=Array.from({length:10},(_,i)=>`<option value="${2026+i}"${2026+i===Y?" selected":""}>${2026+i}</option>`).join("");
-  const fa=n=>Number.isInteger(cvd(n))?eur(n):eur2(n);
+  const fa=n=>eur2(n);
   const n=Object.keys(S.sals).filter(k=>k.slice(0,4)===String(Y)&&S.sals[k]!==undefined).length;
   $("semini").innerHTML=`<small>Mesi inseriti</small><b>${n} / 12</b>`;
   $("sed").innerHTML='<div class="smg">'+Array.from({length:12},(_,i)=>{
