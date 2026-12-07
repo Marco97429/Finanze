@@ -268,7 +268,8 @@ const cap=t=>t?t.charAt(0).toLocaleUpperCase("it-IT")+t.slice(1):t;
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const mk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-const sum=(m,f)=>S.items.filter(i=>i.m===m&&(!f||f(i))).reduce((t,i)=>t+i.a,0);
+const due=i=>{if(!i.rid||!i.dt)return true;const d=new Date();return i.dt<=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const sum=(m,f)=>S.items.filter(i=>i.m===m&&due(i)&&(!f||f(i))).reduce((t,i)=>t+i.a,0);
 const MN=new Intl.DateTimeFormat("it-IT",{month:"short"});
 $("month").value=mk(new Date());
 $("c").innerHTML=ord().map(c=>`<option>${c}</option>`).join("");
@@ -618,7 +619,7 @@ $("tpbell").insertAdjacentHTML("afterbegin",IC_BELL);{const p=themePref();applyT
 function buildNotes(){
   const m=$("month").value,now=mk(new Date()),sal=salOf(m),out=[];
   if(S.sals[m]===undefined&&m<=now)out.push({t:"warn",x:"Non hai ancora inserito lo stipendio di "+mLong(m).toLowerCase()+"."});
-  const pn=S.items.filter(i=>i.m===m&&i.s==="plan").length;
+  const pn=S.items.filter(i=>i.m===m&&i.s==="plan"&&due(i)).length;
   if(pn)out.push({t:"info",x:"Hai "+pn+(pn===1?" spesa preventivata":" spese preventivate")+" ancora da pagare ("+eur2(sum(m,i=>i.s==="plan"))+")."});
   Object.keys(CATS).forEach(c=>{const lim=limOf(c,sal),t=sum(m,i=>i.c===c);
     if(lim>0){if(t>lim)out.push({t:"bad",x:"Hai superato il budget "+c+" di "+eur2(t-lim)+"."});else if(t>=lim*.9)out.push({t:"warn",x:c+": hai usato il "+Math.round(t/lim*100)+"% del budget."})}});
@@ -777,7 +778,7 @@ function bPer(b,off){const t=new Date();t.setHours(0,0,0,0);let s,e;
   const n=Math.round((e-s)/864e5)+1,idx=Math.min(n-1,Math.max(0,Math.round((t-s)/864e5)));
   return{s,e,k1:dgKey(s),k2:dgKey(e),n,idx,now:off===0}}
 function bLbl(p,f){const a=p.s,b=p.e,f1=d=>d.getDate()+" "+DGM[d.getMonth()];if(f==="d")return f1(a)+(a.getFullYear()!==new Date().getFullYear()?" "+a.getFullYear():"");return f1(a)+(f==="y"||a.getFullYear()!==b.getFullYear()?" "+a.getFullYear():"")+" – "+f1(b)+(f==="y"||a.getFullYear()!==b.getFullYear()?" "+b.getFullYear():"")}
-function bItems(b,p){return S.items.filter(i=>{if(i.s!=="paid")return false;if(b.c!==""&&i.c!==b.c)return false;const k=i.dt||(i.m+"-01");return k>=p.k1&&k<=p.k2}).sort((x,y)=>((y.dt||"")>(x.dt||"")?1:-1))}
+function bItems(b,p){return S.items.filter(i=>{if(i.s!=="paid"||!due(i))return false;if(b.c!==""&&i.c!==b.c)return false;const k=i.dt||(i.m+"-01");return k>=p.k1&&k<=p.k2}).sort((x,y)=>((y.dt||"")>(x.dt||"")?1:-1))}
 function bStat(b,off){const p=bPer(b,off||0),it=bItems(b,p),sp=it.reduce((t,i)=>t+i.a,0),left=b.a-sp,r=b.a>0?sp/b.a:0;return{p,it,sp,left,r,col:r>=1?"#e5675b":r>=.75?"#f0a03c":"var(--g)",el:p.n>0?(p.idx+.5)/p.n:0,dl:p.n-p.idx}}
 function bAmt(v){const a=Math.abs(v)*R;return ((!DEC||Math.abs(a-Math.round(a))<.005)?NFC0:NFC2).format(a)}
 function bBar(st){return `<div class="bbar"><i style="width:${Math.min(100,Math.round(st.r*100))}%;background:${st.col}"></i>${st.p.now&&st.p.n>1?`<b class="bmk" style="left:${(st.el*100).toFixed(1)}%"></b>`:""}</div>`}
@@ -874,7 +875,7 @@ $("sty").innerHTML=Array.from({length:10},(_,i)=>`<option value="${2026+i}">${20
 function stData(){
   const MX=1e9,cap=v=>Math.max(-MX,Math.min(MX,v));
   if(ST.mode==="m"){
-    const m=ST.y+"-"+ST.mo,its=S.items.filter(i=>i.m===m),sal=salOf(m),spe=its.reduce((t,i)=>t+i.a,0),days=new Date(ST.y,+ST.mo,0).getDate();
+    const m=ST.y+"-"+ST.mo,its=S.items.filter(i=>i.m===m&&due(i)),sal=salOf(m),spe=its.reduce((t,i)=>t+i.a,0),days=new Date(ST.y,+ST.mo,0).getDate();
     if(!sal&&!its.length)return{empty:"Nessun dato per questo mese: inserisci lo stipendio e le spese.",slots:days};
     const dd=new Array(days+1).fill(0);its.forEach(i=>{let d=i.dt&&i.dt.slice(0,7)===m?+i.dt.slice(8):1;d=Math.min(days,Math.max(1,d));dd[d]+=i.a});
     let b=sal;const vals=[];for(let d=1;d<=days;d++){b-=dd[d];vals.push(cap(b))}
@@ -887,14 +888,14 @@ function stData(){
   return{sal,spe,vals,slots:12,labels:keys.map((k,i)=>[i,MN.format(new Date(ST.y,i,1))])};
 }
 function renderCharts(keys,endKey){
-  const m0=keys,tot=S.items.filter(i=>m0.includes(i.m)).reduce((t,i)=>t+i.a,0);
+  const m0=keys,tot=S.items.filter(i=>m0.includes(i.m)&&due(i)).reduce((t,i)=>t+i.a,0);
   const e2=fE2;
   const [y,mo]=endKey.split("-").map(Number);
   const ms=Array.from({length:6},(_,k)=>new Date(y,mo-1-(5-k),1));
   const vals=ms.map(d=>sum(mk(d)));
   const mx=Math.max(...vals,1);
   $("bars").innerHTML=`<svg viewBox="0 0 300 130" role="img" aria-label="Spese negli ultimi 6 mesi">`+vals.map((v,i)=>{const h=v/mx*90;return `<rect x="${i*50+9}" y="${100-h}" width="32" height="${Math.max(h,1)}" rx="4" fill="${i===5?TC.acc:TC.bar}"/><text x="${i*50+25}" y="118" text-anchor="middle" font-size="11" fill="${TC.mute}">${MN.format(ms[i])}</text>`}).join("")+`</svg>`;
-  const ct=ord().map(c=>[c,S.items.filter(i=>m0.includes(i.m)&&i.c===c).reduce((t,i)=>t+i.a,0)]);
+  const ct=ord().map(c=>[c,S.items.filter(i=>m0.includes(i.m)&&due(i)&&i.c===c).reduce((t,i)=>t+i.a,0)]);
   let a=0;const seg=ct.filter(x=>x[1]>0).map(([c,v])=>{const s=a;a+=v/tot*100;return `${COL[c]} ${s}% ${a}%`});
   $("donut").style.background=tot?`conic-gradient(${seg.join(",")})`:"var(--line)";
   $("hole").innerHTML=`<b>${symP()}${fN0(tot)}</b>totale`;
