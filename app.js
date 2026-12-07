@@ -994,7 +994,7 @@ document.addEventListener("change",e=>{
     if(!$("mod").hidden||($("bd")&&!$("bd").hidden))return;
     t0={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
   document.addEventListener("touchend",e=>{if(!t0)return;const c=e.changedTouches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y,dt=Date.now()-t0.t;t0=null;
-    if(dx>=70&&Math.abs(dx)>Math.abs(dy)*1.8&&dt<700&&MAIN.includes(view)){const b=document.querySelector('nav [data-view="home"]');if(b)b.click()}},{passive:true});
+    if(dx>=70&&Math.abs(dx)>Math.abs(dy)*1.8&&dt<700&&MAIN.includes(view))show("home")},{passive:true});
   document.addEventListener("touchcancel",()=>{t0=null},{passive:true});
 })();
 try{render()}catch(e){openFail()}
