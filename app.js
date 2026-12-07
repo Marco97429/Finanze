@@ -683,7 +683,7 @@ function renderGroups(all){
   if(!all.length)return '<li class="empty">Nessuna spesa in questo mese. Aggiungi la prima con “Nuova spesa”.</li>';
   const q=(spf.q||"").trim().toLowerCase(),its=q?all.filter(i=>(i.d+" "+i.c+" "+eur2(i.a)+" "+String(cvd(i.a)).replace(".",",")).toLowerCase().includes(q)):all;
   if(!its.length)return '<li class="empty">Nessuna spesa trovata.</li>';
-  const key=i=>i.dt||(i.m+"-01"),srt=(a,b)=>key(a)<key(b)?1:key(a)>key(b)?-1:(!!b.rid-!!a.rid)||(a.id>b.id?-1:a.id<b.id?1:0);
+  const key=i=>i.dt||(i.m+"-01"),srt=(a,b)=>key(a)<key(b)?1:key(a)>key(b)?-1:(!!a.rid-!!b.rid)||(a.id>b.id?-1:a.id<b.id?1:0);
   const rows=g=>g.map(i=>i.id==editId?editRow(i):expRow(i)).join("");
   return `<li class="dg"><ul class="dgl">${rows(its.slice().sort(srt))}</ul></li>`}
 ["spslot","rslot"].forEach(id=>{const sl=document.getElementById(id),h=sl&&sl.parentNode;if(!sl||!window.ResizeObserver)return;new ResizeObserver(()=>{const w=sl.firstElementChild?sl.firstElementChild.offsetWidth:0;if(w)h.style.setProperty("--pw",w+"px")}).observe(sl)});
