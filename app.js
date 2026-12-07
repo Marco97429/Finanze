@@ -691,7 +691,7 @@ function fitSal(){
   const avail=nav.getBoundingClientRect().top-18-c.top-other;
   const rh=Math.max(26,Math.min(44,Math.floor((avail-11*gap)/12)));
   g.style.setProperty("--rh",rh+"px");setTimeout(lockHome,0)}
-document.addEventListener("change",e=>{if(e.target.id==="syr"||e.target.id==="pyr"){const mm=$("month").value.slice(5,7);$("month").value=e.target.value+"-"+mm;syncSal();ensureRec();render();renderSalEd()}});
+document.addEventListener("change",e=>{if(e.target.id==="syr"){const mm=$("month").value.slice(5,7);$("month").value=e.target.value+"-"+mm;syncSal();ensureRec();render();renderSalEd()}});
 document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.sm;if(!k)return;
   const v=parseFloat(e.target.value);if(isNaN(v))delete S.sals[k];else{const c=Math.min(Math.max(0,v),1e6);if(c!==v)e.target.value=c;S.sals[k]=c}save();updPh();render()});
 
@@ -735,7 +735,9 @@ function render(){
   const pf=n=>sal?(n/sal*100).toFixed(1).replace(".",",")+"% delle entrate":"Imposta lo stipendio in Entrate reali";
   
   
-  $("pmo").innerHTML=Array.from({length:12},(_,i)=>cap(new Intl.DateTimeFormat("it-IT",{month:"long"}).format(new Date(2026,i,1)))).map((t,i)=>`<option value="${String(i+1).padStart(2,"0")}">${t}</option>`).join("");$("pmo").value=m.slice(5,7);$("pyr").innerHTML=Array.from({length:10},(_,i)=>`<option value="${2026+i}">${2026+i}</option>`).join("");$("pyr").value=m.slice(0,4);
+  {const sel=$("pmy");if(sel){if(!sel.options.length)sel.innerHTML=Array.from({length:120},(_,i)=>{const d=new Date(2026,i,1),n=new Intl.DateTimeFormat("it-IT",{month:"long",year:"numeric"}).format(d);return `<option value="${mk(d)}">${cap(n)}</option>`}).join("");
+    if(![...sel.options].some(o=>o.value===m)){const o=document.createElement("option");o.value=m;o.textContent=cap(new Intl.DateTimeFormat("it-IT",{month:"long",year:"numeric"}).format(new Date(+m.slice(0,4),+m.slice(5,7)-1,1)));sel.insertBefore(o,sel.firstChild)}
+    sel.value=m}}
   
 
 
@@ -1001,7 +1003,8 @@ document.addEventListener("click",e=>{
   if(t.dataset.rdel)openConfirm("del-rec",t.dataset.rdel);
 });
 document.addEventListener("change",e=>{
-  const d=e.target.dataset||{};if(d.mo){const yy=$("month").value.slice(0,4);$("month").value=yy+"-"+e.target.value;syncSal();ensureRec();render();return}
+  if(e.target.id==="pmy"){$("month").value=e.target.value;syncSal();ensureRec();render();return}
+  const d=e.target.dataset||{};
   if(d.lm){S.lim[d.lm].t=e.target.value;save();render()}
   if(d.lv){S.lim[d.lv]={t:"eur",v:Math.max(0,inv(parseFloat(e.target.value)||0))};save();render()}});
 try{render()}catch(e){openFail()}
