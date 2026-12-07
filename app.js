@@ -310,7 +310,7 @@ function recRow(r){const f=r.f||"m",fd=x=>dFmt.format(new Date(+x.slice(0,4),+x.
 function recRange(r){const fd=x=>dFmt.format(new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10))),st=recStart(r),en=r.end!==undefined?r.end:(r.to?(()=>{const [y,o]=r.to.split("-").map(Number);return r.to+"-"+String(new Date(y,o,0).getDate()).padStart(2,"0")})():"");
   return "Dal "+fd(st)+(en?" al "+fd(en):" senza scadenza")}
 function recRow2(r){const inc=r.t==="in",ic=inc?S.ci.find(c=>c.n===r.c):null,cn=inc?(r.c||"Entrata"):r.c,bg=inc?(ic?ic.c:"#34c28a"):(COL[r.c]||"#8892a6"),em=inc?(ic?ic.e:"\u{1F4B6}"):(CEMO[r.c]||"\u{1F3F7}️");
-  return `<li class="row xr" data-recedit="${r.id}"><span class="xic" style="background:${bg}"><span class="cem" aria-hidden="true">${esc(em)}</span></span><span class="xl xsw"><span class="xcat">${esc(cn)}</span><span class="xn">${esc(r.d)}</span></span><span class="xr2"><i class="rtg">${inc?"Entrata":"Spesa"} ${({m:"mensile",q:"trimestrale",s:"semestrale",y:"annuale"})[r.f||"m"]||"mensile"}</i><span class="amt">${inc?"+":"-"}${eur2(r.a)}</span></span></li>`}
+  return `<li class="row xr swr" data-recedit="${r.id}"><span class="xic" style="background:${bg}"><span class="cem" aria-hidden="true">${esc(em)}</span></span><span class="xl xsw"><span class="xcat">${esc(cn)}</span><span class="xn">${esc(r.d)}</span></span><span class="xr2"><i class="rtg">${inc?"Entrata":"Spesa"} ${({m:"mensile",q:"trimestrale",s:"semestrale",y:"annuale"})[r.f||"m"]||"mensile"}</i><span class="amt">${inc?"+":"-"}${eur2(r.a)}</span></span><button type="button" class="swd" data-swdel="rec" data-id="${r.id}" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>Elimina</button></li>`}
 const FQG={m:"Mensili",q:"Trimestrali",s:"Semestrali",y:"Annuali"};
 let rf={q:""};
 function rFilt(list){const q=(rf.q||"").trim().toLowerCase();return q?list.filter(r=>(r.d+" "+(r.c||"")+" "+eur2(r.a)+" "+String(cvd(r.a)).replace(".",",")).toLowerCase().includes(q)):list}
@@ -672,7 +672,7 @@ function openRecInfo(it){
   $("mod").hidden=false}
 const XDM=new Intl.DateTimeFormat("it-IT",{month:"long"});
 function xdLong(k){const y=+k.slice(0,4),m=+k.slice(5,7),d=+k.slice(8,10);return String(d).padStart(2,"0")+" "+XDM.format(new Date(y,m-1,1))+" "+y}
-function expRow(i){const c=i.c;return `<li class="row xr" data-rowedit="${i.id}"><span class="xic" style="background:${COL[c]||"#8892a6"}">${catIcon(c)}</span><span class="xl xsw"><span class="xcat">${esc(c)}</span><span class="xn">${esc(i.d)}</span>${i.rid?'<i class="rtg">Spesa ricorrente</i>':""}</span><span class="xr2"><small class="xdd">${xdLong(i.dt||(i.m+"-01"))}</small><span class="amt">-${eur2(i.a)}</span></span></li>`}
+function expRow(i){const c=i.c;return `<li class="row xr${i.rid?"":" swr"}" data-rowedit="${i.id}"><span class="xic" style="background:${COL[c]||"#8892a6"}">${catIcon(c)}</span><span class="xl xsw"><span class="xcat">${esc(c)}</span><span class="xn">${esc(i.d)}</span>${i.rid?'<i class="rtg">Spesa ricorrente</i>':""}</span><span class="xr2"><small class="xdd">${xdLong(i.dt||(i.m+"-01"))}</small><span class="amt">-${eur2(i.a)}</span></span>${i.rid?"":`<button type="button" class="swd" data-swdel="exp" data-id="${i.id}" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>Elimina</button>`}</li>`}
 const DGM=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"],DGW=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
 function dgKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dgLabel(k){const n=new Date(),t=dgKey(n);n.setDate(n.getDate()-1);if(k===t)return"Oggi";if(k===dgKey(n))return"Ieri";const d=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));return DGW[d.getDay()]+", "+d.getDate()+" "+DGM[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"")}
@@ -891,6 +891,7 @@ document.addEventListener("click",e=>{
     else if(!e.target.closest(".nchips"))ncClose()}
   const t=e.target.closest?(e.target.closest("button,[data-view]")||e.target):e.target;
   if(!e.target.closest("button,input,select,a")){const rx=e.target.closest("li[data-recedit]");if(rx){openNewExp(true,rx.dataset.recedit);return}const xr=e.target.closest("li[data-rowedit]");if(xr){const it=S.items.find(i=>i.id==xr.dataset.rowedit);if(it&&it.rid)openRecInfo(it);else openNewExp(false,xr.dataset.rowedit);return}}
+  if(t.dataset.swdel){openConfirm(t.dataset.swdel==="rec"?"del-rec":"del-exp",t.dataset.id);return}
   if(t.dataset.add){openAdd();return}
   if(t.dataset.addgo){const g=t.dataset.addgo;closeModal();if(g==="exp")openNewExp(false);else if(g==="rec")openNewExp(true);else show("entrate");return}
   if(t.dataset.view)show(t.dataset.view);
@@ -969,6 +970,24 @@ document.addEventListener("change",e=>{
   const d=e.target.dataset||{};
   if(d.lm){S.lim[d.lm].t=e.target.value;save();render()}
   if(d.lv){S.lim[d.lv]={t:"eur",v:Math.max(0,inv(parseFloat(e.target.value)||0))};save();render()}});
+(function(){
+  let cur=null,sx0=0,sy0=0,dx=0,mode=0,just=0,base=0,open=null;const W=124;
+  const setX=(li,x)=>{li.style.setProperty("--sx",x+"px");li.style.setProperty("--sp",Math.min(1,Math.abs(x)/W))};
+  const close=li=>{if(!li)return;li.classList.remove("open","drag");setX(li,0);if(open===li)open=null};
+  document.addEventListener("pointerdown",e=>{const T=e.target,li=T.closest?T.closest("li.swr"):null;
+    if(open&&open!==li&&!(T.closest&&T.closest(".swd")))close(open);
+    if(!li||T.closest(".swd")||(e.pointerType==="mouse"&&e.button!==0)){cur=null;return}
+    cur=li;sx0=e.clientX;sy0=e.clientY;dx=0;mode=0;base=li.classList.contains("open")?-W:0},{passive:true});
+  document.addEventListener("pointermove",e=>{if(!cur)return;const x=e.clientX-sx0,y=e.clientY-sy0;
+    if(!mode){if(Math.abs(x)>8&&Math.abs(x)>Math.abs(y)*1.2){mode=1;cur.classList.add("drag");try{cur.setPointerCapture(e.pointerId)}catch(_){}}else{if(Math.abs(y)>8)cur=null;return}}
+    dx=Math.max(-W-30,Math.min(0,base+x));setX(cur,dx>=-W?dx:-W+(dx+W)*.3)});
+  const end=()=>{if(!cur)return;const li=cur;cur=null;if(mode!==1)return;just=Date.now();li.classList.remove("drag");
+    if(dx<-W/2){li.classList.add("open");setX(li,-W);if(open&&open!==li)close(open);open=li}else close(li)};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+  document.addEventListener("click",e=>{const li=e.target.closest?e.target.closest("li.swr"):null;if(!li||e.target.closest(".swd"))return;
+    const wasOpen=li.classList.contains("open"),recent=Date.now()-just<350;
+    if(recent||wasOpen){e.stopPropagation();e.preventDefault();if(wasOpen&&!recent)close(li)}},true);
+})();
 try{render()}catch(e){openFail()}
 if(S.onb===0)obShow();
 (function(){
