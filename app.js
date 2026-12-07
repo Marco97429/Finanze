@@ -334,35 +334,24 @@ function recRange(r){const fd=x=>dFmt.format(new Date(+x.slice(0,4),+x.slice(5,7
 function recRow2(r){const inc=r.t==="in",ic=inc?S.ci.find(c=>c.n===r.c):null,cn=inc?(r.c||"Entrata"):r.c,bg=inc?(ic?ic.c:"#34c28a"):(COL[r.c]||"#8892a6"),em=inc?(ic?ic.e:"\u{1F4B6}"):(CEMO[r.c]||"\u{1F3F7}️");
   return `<li class="row xr" data-recedit="${r.id}"><span class="xic" style="background:${bg}"><span class="cem" aria-hidden="true">${esc(em)}</span></span><span class="xl xsw"><span class="xcat">${esc(cn)}</span><span class="xnr"><span class="xn">${esc(r.d)}</span><i class="rtg">${inc?"Entrata":"Spesa"} ${({m:"mensile",q:"trimestrale",s:"semestrale",y:"annuale"})[r.f||"m"]||"mensile"}</i></span></span><span class="amt">${inc?"+":"-"}${eur2(r.a)}</span></li>`}
 const FQG={m:"Mensili",q:"Trimestrali",s:"Semestrali",y:"Annuali"};
-let rf={q:"",mode:"freq"};
-const RFM={all:"Tutte le voci",freq:"Per frequenza",cat:"Per categoria"};
+let rf={q:""};
 function rFilt(list){const q=(rf.q||"").trim().toLowerCase();return q?list.filter(r=>(r.d+" "+(r.c||"")+" "+eur2(r.a)+" "+String(cvd(r.a)).replace(".",",")).toLowerCase().includes(q)):list}
 function recGroups(list,t){
-  const srt=(a,b)=>{const x=recStart(a),y=recStart(b);return x<y?1:x>y?-1:(a.id>b.id?-1:a.id<b.id?1:0)},sg=t==="i"?"+":"-",mode=rf.mode;
-  const box=(k,lb,g)=>{const open=dgOpen[k]!==false,tot=g.reduce((x,r)=>x+r.a,0);
-    return `<li class="dg"><button type="button" class="dgh" data-dg="${k}" aria-expanded="${open}" aria-label="${esc(lb)}: ${g.length} movimenti, totale ${eur2(tot)}"><span class="dgd">${esc(lb)}</span><span class="amt">${sg}${eur2(tot)}</span><span class="cgc">${open?IC_UP:IC_DN}</span></button><ul class="dgl"${open?"":" hidden"}>${g.map(recRow2).join("")}</ul></li>`};
-  if(mode==="all")return `<li class="dg"><ul class="dgl">${list.slice().sort(srt).map(recRow2).join("")}</ul></li>`;
-  if(mode==="cat"){const by={};list.forEach(r=>{const n=r.c||(t==="i"?"Entrata":"Altro");(by[n]=by[n]||[]).push(r)});
-    return Object.keys(by).sort((a,b)=>by[b].reduce((x,r)=>x+r.a,0)-by[a].reduce((x,r)=>x+r.a,0)).map(n=>box("r"+t+"c:"+n,n,by[n].sort(srt))).join("")}
-  return ["m","q","s","y"].map(f=>{const g=list.filter(r=>(r.f||"m")===f).sort(srt);return g.length?box("r"+t+f,FQG[f],g):""}).join("")}
+  const FO={m:0,q:1,s:2,y:3},cn=r=>r.c||(t==="i"?"Entrata":"Altro"),
+  srt=(a,b)=>{const c=cn(a).localeCompare(cn(b),"it");if(c)return c;const f=FO[a.f||"m"]-FO[b.f||"m"];if(f)return f;const x=recStart(a),y=recStart(b);return x<y?1:x>y?-1:(a.id>b.id?-1:a.id<b.id?1:0)};
+  return `<li class="dg"><ul class="dgl">${list.slice().sort(srt).map(recRow2).join("")}</ul></li>`}
 function renderRec(){
   const outs=S.rec.filter(r=>r.t!=="in"),fo=rFilt(outs);
   $("rec2").innerHTML=fo.length?recGroups(fo,"o"):`<li class="empty">${outs.length?"Nessun movimento trovato.":"Nessuna spesa ricorrente."}</li>`;renderInc()}
 function renderInc(){
   const ins=S.rec.filter(r=>r.t==="in"),fi=rFilt(ins);
   $("rinc").innerHTML=fi.length?recGroups(fi,"i"):`<li class="empty">${ins.length?"Nessun movimento trovato.":"Nessuna entrata ricorrente."}</li>`}
-function rUi(){const m=$("rmenu");if(!m)return;
-  $("rfb").classList.toggle("on",rf.mode!=="freq");$("rsb").classList.toggle("on",!!(rf.q||"").trim());
-  m.innerHTML=Object.keys(RFM).map(k=>`<button type="button" role="menuitemradio" aria-checked="${rf.mode===k}" class="${rf.mode===k?"on":""}" data-rmode="${k}"><span>${RFM[k]}</span>${rf.mode===k?IC_OK:""}</button>`).join("")}
-function rMenu(open){const m=$("rmenu");if(!m)return;if(open)rUi();m.hidden=!open;$("rfb").setAttribute("aria-expanded",String(!!open))}
+function rUi(){$("rsb").classList.toggle("on",!!(rf.q||"").trim())}
 function rSClose(){const r=$("rsr");if(r&&!r.hidden){r.hidden=true;$("rq").blur();$("rsb").setAttribute("aria-expanded","false")}}
 document.addEventListener("click",e=>{const T=e.target;if(!T.closest||$("v-ricorrenti").hidden)return;
   if(!T.closest("#rsr")&&!T.closest("[data-rsearch]"))rSClose();
-  const mb=T.closest("[data-rmode]");
-  if(mb){rf.mode=mb.dataset.rmode;rMenu(false);rUi();renderRec();return}
-  if(T.closest("[data-rfilter]")){rMenu($("rmenu").hidden);return}
-  if(T.closest("[data-rsearch]")){const r=$("rsr"),op=r.hidden;r.hidden=!op;$("rsb").setAttribute("aria-expanded",String(op));rMenu(false);if(op)$("rq").focus();else $("rq").blur();return}
-  if(!T.closest("#rmenu"))rMenu(false)});
+  if(T.closest("[data-rsearch]")){const r=$("rsr"),op=r.hidden;r.hidden=!op;$("rsb").setAttribute("aria-expanded",String(op));if(op)$("rq").focus();else $("rq").blur();return}
+});
 document.addEventListener("input",e=>{if(e.target.id==="rq"){rf.q=e.target.value;rUi();renderRec()}});
 const MOPT=Array.from({length:60},(_,i)=>{const d=new Date(2026,i,1),n=new Intl.DateTimeFormat("it-IT",{month:"long",year:"numeric"}).format(d);return `<option value="${mk(d)}">${n[0].toUpperCase()+n.slice(1)}</option>`}).join("");
 const IC_DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>';
@@ -718,7 +707,7 @@ function renderGroups(all){
   const key=i=>i.dt||(i.m+"-01"),srt=(a,b)=>key(a)<key(b)?1:key(a)>key(b)?-1:a.id>b.id?-1:a.id<b.id?1:0;
   const rows=g=>g.map(i=>i.id==editId?editRow(i):expRow(i)).join("");
   return `<li class="dg"><ul class="dgl">${rows(its.slice().sort(srt))}</ul></li>`}
-(function(){const sl=document.getElementById("spslot"),h=sl&&sl.parentNode;if(!sl||!window.ResizeObserver)return;new ResizeObserver(()=>{const w=sl.firstElementChild?sl.firstElementChild.offsetWidth:0;if(w)h.style.setProperty("--pw",w+"px")}).observe(sl)})();
+["spslot","rslot"].forEach(id=>{const sl=document.getElementById(id),h=sl&&sl.parentNode;if(!sl||!window.ResizeObserver)return;new ResizeObserver(()=>{const w=sl.firstElementChild?sl.firstElementChild.offsetWidth:0;if(w)h.style.setProperty("--pw",w+"px")}).observe(sl)});
 function spUi(){$("spsb").classList.toggle("on",!!(spf.q||"").trim())}
 function spSClose(){const r=$("spsr");if(r&&!r.hidden){r.hidden=true;$("spq").blur();$("spsb").setAttribute("aria-expanded","false")}}
 document.addEventListener("click",e=>{const T=e.target;if(!T.closest||$("v-spese").hidden)return;
