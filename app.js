@@ -226,7 +226,7 @@ function applyTheme(dk,re){DK=!!dk;const l=document.getElementById("thL");if(l)l
   document.documentElement.classList.toggle("dk",DK);
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",DK?"#07090c":"#f2f5fb");
   const b=document.getElementById("tptheme");if(b){b.innerHTML=DK?IC_SUN:IC_MOON;b.setAttribute("aria-label",DK?"Passa al tema chiaro":"Attiva Dark mode");b.setAttribute("aria-pressed",DK?"true":"false")}
-  if(re)["render","renderRec","renderInc","renderCal","renderSal","renderSalEd","renderStats"].forEach(f=>{try{if(typeof window[f]==="function")window[f]()}catch(e){}})}
+  if(re)["render","renderRec","renderInc","renderSal","renderSalEd","renderStats"].forEach(f=>{try{if(typeof window[f]==="function")window[f]()}catch(e){}})}
 function themePref(){try{const v=localStorage.getItem("spese-theme-v1");return v==="dark"?"dark":"light"}catch(e){return"light"}}
 function syncAppr(){const p=themePref();document.querySelectorAll("[data-tp]").forEach(r=>r.classList.toggle("sel",r.dataset.tp===p));const v=document.querySelector('[data-set="Appearance"] .sv');if(v)v.textContent=p==="dark"?"Scuro":"Chiaro"}
 function setPref(p,re){try{localStorage.setItem("spese-theme-v1",p)}catch(e){}applyTheme(p==="dark",re);syncAppr()}
@@ -262,7 +262,7 @@ const fE2=n=>symP()+(DEC?NFN2:NFN0).format(n*R);
 const fN0=n=>NFN0.format(n*R);
 const cvd=n=>Math.round(n*R*100)/100;
 const inv=(x,o)=>{if(!(x>=0))return x;if(o!==undefined&&o!==null&&cvd(o)===x)return o;return Math.round(x/R*10000)/10000};
-function reAll(){["render","renderRec","renderInc","renderCal","renderSal","renderSalEd","renderStats","renderBud"].forEach(f=>{try{if(typeof window[f]==="function")window[f]()}catch(e){}})}
+function reAll(){["render","renderRec","renderInc","renderSal","renderSalEd","renderStats","renderBud"].forEach(f=>{try{if(typeof window[f]==="function")window[f]()}catch(e){}})}
 function setDec(v){DEC=!!v;try{localStorage.setItem("spese-dec-v1",DEC?"1":"0")}catch(e){}reAll()}
 const cap=t=>t?t.charAt(0).toLocaleUpperCase("it-IT")+t.slice(1):t;
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -295,28 +295,6 @@ function recStart(r){return r.start||(r.from+"-01")}
 function recEnd(r){return r.end!==undefined?r.end:(r.to?r.to+"-31":"")}
 function recDate(r,m){const st=recStart(r),sd=+st.slice(8,10),[y,o]=m.split("-").map(Number),[sy,so]=st.split("-").map(Number),df=(y*12+o)-(sy*12+so),step=FQ[r.f||"m"]||1;
   if(df<0||df%step)return"";const last=new Date(y,o,0).getDate(),dt=m+"-"+String(Math.min(sd,last)).padStart(2,"0"),en=recEnd(r);return en&&dt>en?"":dt}
-const CAL={sel:""};
-function calEvents(m){const ev={},[y,o]=m.split("-").map(Number),nd=new Date(y,o,0).getDate(),add=(d,e)=>{(ev[d]=ev[d]||[]).push(e)};
-  const sal=salAt(m);if(sal>0)add(1,{src:"sal",t:"in",d:"Stipendio",a:sal,tag:"Stipendio"});
-  S.items.filter(i=>i.m===m).forEach(i=>add(+(i.dt||m+"-01").slice(8,10),{src:"item",id:i.id,t:"out",d:i.d,a:i.a,c:i.c,tag:i.rid?"Spesa ricorrente":"Spesa registrata"}));
-  S.rec.filter(r=>r.t==="in").forEach(r=>{const dt=recDate(r,m);if(dt)add(+dt.slice(8,10),{src:"rin",id:r.id,t:"in",d:r.d,a:r.a,tag:"Entrata ricorrente"})});
-  S.sch.filter(x=>x.dt.slice(0,7)===m).forEach(x=>add(+x.dt.slice(8,10),{src:"sch",id:x.id,t:x.t,d:x.d,a:x.a,c:x.c,tag:"Programmata"}));
-  return{ev,nd,y,o}}
-function renderCal(){
-  const m=$("month").value;ensureRec();const{ev,nd,y,o}=calEvents(m),today=NYMD(new Date());
-  if(!CAL.sel||CAL.sel.slice(0,7)!==m)CAL.sel=today.slice(0,7)===m?today:m+"-01";
-  const first=(new Date(y,o-1,1).getDay()+6)%7,sd=+CAL.sel.slice(8,10);
-  let bal=0,tin=0,tout=0,min=Infinity,minD=1,neg=0;const end={};
-  for(let d=1;d<=nd;d++){(ev[d]||[]).forEach(e=>{if(e.t==="in"){bal+=e.a;tin+=e.a}else{bal-=e.a;tout+=e.a}});end[d]=bal;if(bal<min){min=bal;minD=d}if(bal<-0.004&&!neg)neg=d}
-  let g="";for(let i=0;i<first;i++)g+='<span></span>';
-  for(let d=1;d<=nd;d++){const dt=m+"-"+String(d).padStart(2,"0"),L=ev[d]||[],k=new Set(L.map(e=>(e.src==="sch"?"s":"")+(e.t==="in"?"i":"o")));
-    const dots=["o","i","so","si"].filter(x=>k.has(x==="so"?"so":x==="si"?"si":x)).map(x=>`<i class="cdt ${x}"></i>`).join("");
-    g+=`<button type="button" class="cd${dt===CAL.sel?" sel":""}${dt===today?" td":""}${end[d]<-0.004?" neg":""}" data-cd="${dt}" aria-pressed="${dt===CAL.sel}" aria-label="${d} ${WMN[o-1]}${L.length?", "+L.length+" voci":""}"><span class="cn">${d}</span><span class="cdots">${dots}</span></button>`}
-  $("cgrid").innerHTML=g;
-  const long=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long"}).format(new Date(y,o-1,sd)),list=ev[sd]||[];
-  const row=e=>`<li class="row xr rr" data-cev="${e.src}" data-id="${e.id!==undefined?e.id:""}"><span class="rrn">${esc(e.d)}</span><span class="amt ${e.t==="in"?"cin":""}">${e.t==="in"?"+":"−"}${eur2(e.a)}</span><span class="rrd">${e.tag}${e.c?" · "+esc(e.c):""}</span>${e.src==="sch"&&e.t==="out"?`<button type="button" class="mini cpay" data-cpay="${e.id}">Segna come pagata</button>`:""}</li>`;
-  $("cday").innerHTML=`<div class="dh" style="align-items:center;margin-bottom:6px"><h2 class="sth2" style="margin:0">${cap(long)}</h2><button type="button" class="new" data-cadd="1">AGGIUNGI</button></div><div class="cbal">Saldo previsto a fine giornata <b class="${end[sd]<-0.004?"cng":""}">${eur2(end[sd])}</b></div><ul class="cl">${list.length?list.map(row).join(""):'<li class="empty">Nessuna voce in questo giorno.</li>'}</ul>`;
-  $("cfc").innerHTML=`<h2 class="sth2">Previsione del mese</h2><div class="cfg"><div><small>Entrate previste</small><b class="cin">${eur2(tin)}</b></div><div><small>Uscite previste</small><b>${eur2(tout)}</b></div><div class="wide"><small>Saldo previsto a fine mese</small><b class="${bal<-0.004?"cng":"cin"}">${eur2(bal)}</b></div></div><p class="cnote">${tin===0&&tout===0?"Nessuna previsione per questo mese: aggiungi voci dal calendario.":neg?`Attenzione: dal giorno ${neg} il saldo previsto va sotto zero.`:`Saldo più basso del mese: ${eur2(min)} il giorno ${minD}.`}</p><p class="cnote">Calcolato sul mese, partendo dallo stipendio. Le voci programmate non contano nelle Spese finché non le segni come pagate.</p>`}
 function incOf(m){return S.rec.reduce((t,r)=>t+(r.t==="in"&&recDate(r,m)?r.a:0),0)}
 function ensureRec(){
   const now=mk(new Date()),sel=$("month").value||now,hz=addM(sel>now?sel:now,12);let ch=false;
@@ -525,7 +503,7 @@ function neSave(){
   const d=cap($("nd").value.trim()),a=inv(neVal(),ne.oa);if(!d||!(a>0))return;
   if(ne.sch){const dt=$("ndd").value;if(!dt)return;const o={d,a,c:ne.t==="in"?"":ne.cat,t:ne.t,dt};
     if(ne.edit!==null){const x=S.sch.find(z=>z.id===ne.edit);if(x)Object.assign(x,o)}else S.sch.push(Object.assign({id:"s"+Date.now()},o));
-    if(ne.t!=="in")S.lastCat=ne.cat;const m=dt.slice(0,7);if(m!==$("month").value){$("month").value=m;syncSal();ensureRec()}CAL.sel=dt;save();closeModal();render();return}
+    if(ne.t!=="in")S.lastCat=ne.cat;const m=dt.slice(0,7);if(m!==$("month").value){$("month").value=m;syncSal();ensureRec()}save();closeModal();render();return}
   if(ne.rec){const start=$("ndd").value,end=$("nfd").value;if(!start||(end&&end<start))return;
     const o={d,a,c:ne.t==="in"?(ne.ic||""):ne.cat,t:ne.t,f:ne.f,start,end,from:start.slice(0,7),to:end?end.slice(0,7):""};
     if(ne.edit!==null){const r=S.rec.find(x=>x.id===ne.edit);if(r){Object.assign(r,o,{skip:[]});const now=mk(new Date());S.items=S.items.filter(i=>!(i.rid===r.id&&(i.s==="plan"||i.m>=now)))}}
@@ -686,6 +664,12 @@ document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset
 
 const cgOpen={};let dgOpen={};
 function fdt(i){return i.dt?i.dt.slice(8,10)+"/"+i.dt.slice(5,7)+"/"+i.dt.slice(0,4):i.m.slice(5,7)+"/"+i.m.slice(0,4)}
+function openAdd(){
+  modal={kind:"add-sheet"};$("mt").textContent="Aggiungi";
+  const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const o=(k,t,sm,d)=>`<button type="button" class="addo" data-addgo="${k}"><span class="addi">${ic(d)}</span><span class="addt"><b>${t}</b><small>${sm}</small></span></button>`;
+  $("mbody").innerHTML='<div class="addl">'+o("exp","Spesa del mese","Una spesa singola, con data e categoria",'<path d="M12 5v14M5 12h14"/>')+o("rec","Movimento ricorrente","Entrata o spesa che si ripete (mensile, trimestrale, ecc.)",'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>')+o("sal","Stipendio del mese","Inserisci l’entrata mensile dello stipendio",'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/>')+'</div>';
+  $("mod").hidden=false}
 function openRecInfo(it){
   modal={kind:"rec-info"};
   $("mt").textContent="Spesa ricorrente";
@@ -730,7 +714,7 @@ function render(){
   
 
 
-  renderRec();if(view==="calendario")renderCal();renderCnt();renderTop();$("list").innerHTML=renderGroups(its);
+  renderRec();renderCnt();renderTop();$("list").innerHTML=renderGroups(its);
 
   $("cats").innerHTML=ord().map((c,ix,arr)=>{
     const p=sum(m,i=>i.c===c&&i.s==="paid"),q=sum(m,i=>i.c===c&&i.s==="plan");
@@ -838,7 +822,7 @@ function obStep2(){$("ob").hidden=true;document.documentElement.classList.remove
 function obDone(){const t=CT;CT="x";const n=catList().length;CT=t;
   if(!n){CT="x";catRender();toast("Aggiungi almeno una categoria di spesa per continuare");return}
   S.onb=1;save();document.documentElement.classList.remove("onb");show("home")}
-function show(v){if(!$("v-"+v))return;view=v;document.documentElement.classList.toggle("nosb",v==="entrate"||v==="statistiche");setTimeout(lockHome,0);["home","entrate","ricorrenti","calendario","spese","budget","statistiche","impostazioni","appearance","appicon","notif","numentry","currency","categorie"].forEach(x=>$("v-"+x).hidden=x!==v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===(v==="entrate"||v==="spese"||v==="ricorrenti"?"home":SUBV.includes(v)?"impostazioni":v)));$("pill").hidden=v==="home"||v==="impostazioni"||SUBV.includes(v)||v==="entrate"||v==="budget";$("mrow").style.display=v==="statistiche"||v==="impostazioni"||v==="budget"||SUBV.includes(v)?"none":"";if(v==="budget")renderBud();if(v==="statistiche")renderStats();if(v==="currency")curOpen();if(v==="categorie")catOpen();$("mrow").classList.toggle("sp",v==="spese"||v==="ricorrenti");(v==="ricorrenti"?$("rslot"):v==="calendario"?$("cbar"):v==="spese"?$("spslot"):$("mrow")).appendChild($("pill"));if(v==="entrate")renderSalEd();if(v==="ricorrenti"){const e=$("v-entrate");e.hidden=false;e.style.visibility="hidden";renderSalEd();e.hidden=true;e.style.visibility=""}if(v==="calendario")renderCal();scrollTo(0,0)}
+function show(v){if(!$("v-"+v))return;view=v;document.documentElement.classList.toggle("nosb",v==="entrate"||v==="statistiche");setTimeout(lockHome,0);["home","entrate","ricorrenti","spese","budget","statistiche","impostazioni","appearance","appicon","notif","numentry","currency","categorie"].forEach(x=>$("v-"+x).hidden=x!==v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===(v==="entrate"||v==="spese"||v==="ricorrenti"?"home":SUBV.includes(v)?"impostazioni":v)));$("pill").hidden=v==="home"||v==="ricorrenti"||v==="impostazioni"||SUBV.includes(v)||v==="entrate"||v==="budget";$("mrow").style.display=v==="statistiche"||v==="impostazioni"||v==="budget"||SUBV.includes(v)?"none":"";if(v==="budget")renderBud();if(v==="statistiche")renderStats();if(v==="currency")curOpen();if(v==="categorie")catOpen();$("mrow").classList.toggle("sp",v==="spese"||v==="ricorrenti");(v==="ricorrenti"?$("rslot"):v==="spese"?$("spslot"):$("mrow")).appendChild($("pill"));if(v==="entrate")renderSalEd();if(v==="ricorrenti"){const e=$("v-entrate");e.hidden=false;e.style.visibility="hidden";renderSalEd();e.hidden=true;e.style.visibility=""}scrollTo(0,0)}
 $("salary").addEventListener("input",e=>{const m=$("month").value,v=parseFloat(e.target.value);if(isNaN(v))delete S.sals[m];else S.sals[m]=Math.max(0,v);S.salary=isNaN(v)?0:Math.max(0,v);save();render()});
 $("month").addEventListener("change",()=>{syncSal();ensureRec();render()});
 $("f").addEventListener("submit",e=>{e.preventDefault();
@@ -916,16 +900,15 @@ document.addEventListener("click",e=>{
     if(hit){const id=hit.hasAttribute("data-ncedit")?"nchips":"nqchips",n=$(id);if(n){const o=n.hidden;wClose("nd");wClose("nf");ncClose(id);n.hidden=!o;hit.setAttribute("aria-expanded",o)}}
     else if(!e.target.closest(".nchips"))ncClose()}
   const t=e.target.closest?(e.target.closest("button,[data-view]")||e.target):e.target;
-  if(!e.target.closest("button,input,select,a")){const cr=e.target.closest("li[data-cev]");if(cr){const id=cr.dataset.id,sr=cr.dataset.cev;if(sr==="item"){const it=S.items.find(i=>i.id==id);if(it&&it.rid)openRecInfo(it);else openNewExp(false,id)}else if(sr==="rin")openNewExp(true,id);else if(sr==="sch")openNewExp(false,id,{sch:true});else if(sr==="sal")show("entrate");return}const rx=e.target.closest("li[data-recedit]");if(rx){openNewExp(true,rx.dataset.recedit);return}const xr=e.target.closest("li[data-rowedit]");if(xr){const it=S.items.find(i=>i.id==xr.dataset.rowedit);if(it&&it.rid)openRecInfo(it);else openNewExp(false,xr.dataset.rowedit);return}}
+  if(!e.target.closest("button,input,select,a")){const rx=e.target.closest("li[data-recedit]");if(rx){openNewExp(true,rx.dataset.recedit);return}const xr=e.target.closest("li[data-rowedit]");if(xr){const it=S.items.find(i=>i.id==xr.dataset.rowedit);if(it&&it.rid)openRecInfo(it);else openNewExp(false,xr.dataset.rowedit);return}}
+  if(t.dataset.add){openAdd();return}
+  if(t.dataset.addgo){const g=t.dataset.addgo;closeModal();if(g==="exp")openNewExp(false);else if(g==="rec")openNewExp(true);else show("entrate");return}
   if(t.dataset.view)show(t.dataset.view);
   if(t.dataset.stm){ST.mode=t.dataset.stm;renderStats()}
   if(t.dataset.tg2)setExpOpen($("f").hidden);
   if(t.dataset.nm&&ne){ne.dm=t.dataset.nm;if(ne.dm==="pick"&&!$("ndd").value)$("ndd").value=NYMD(new Date());neUpdate()}
   if(t.dataset.ns&&ne){ne.st=t.dataset.ns;neUpdate()}
   if(t.dataset.k&&ne)nePress(t.dataset.k);
-  if(t.dataset.cd){CAL.sel=t.dataset.cd;renderCal()}
-  if(t.dataset.cadd)openNewExp(false,null,{sch:true,date:CAL.sel});
-  if(t.dataset.cpay){const x=S.sch.find(z=>z.id===t.dataset.cpay);if(x){S.items.push({id:Date.now(),m:x.dt.slice(0,7),dt:x.dt,d:x.d,a:x.a,c:CATS[x.c]!==undefined?x.c:(ord()[0]||x.c),s:"paid"});S.sch=S.sch.filter(z=>z.id!==x.id);save();render()}}
   if(t.dataset.nt&&ne){ne.t=t.dataset.nt;neUpdate()}
   if(t.dataset.nq&&ne){ne.f=t.dataset.nq;ncClose();neUpdate()}
   if(t.dataset.nfclear&&ne){$("nfd").value="";const w=$("nfw");if(w){delete w.dataset.val;wClose("nf")}neUpdate()}
