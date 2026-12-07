@@ -984,6 +984,19 @@ document.addEventListener("change",e=>{
     const wasOpen=li.classList.contains("open"),recent=Date.now()-just<350;
     if(recent||wasOpen){e.stopPropagation();e.preventDefault();if(wasOpen&&!recent)close(li)}},true);
 })();
+/* swipe a sinistra: torna alla Home dalle schermate principali */
+(function(){
+  const MAIN=["entrate","spese","ricorrenti","statistiche","budget","impostazioni"];
+  let t0=null;
+  const xScroll=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el).overflowX;if((o==="auto"||o==="scroll")&&el.scrollWidth>el.clientWidth+2)return true}return false};
+  document.addEventListener("touchstart",e=>{t0=null;if(e.touches.length!==1||!MAIN.includes(view))return;
+    const T=e.target;if(!T.closest||T.closest("li.swr,input,select,textarea,.mbox,#bd,#ob,#lock")||xScroll(T))return;
+    if(!$("mod").hidden||($("bd")&&!$("bd").hidden))return;
+    t0={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+  document.addEventListener("touchend",e=>{if(!t0)return;const c=e.changedTouches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y,dt=Date.now()-t0.t;t0=null;
+    if(dx<=-70&&Math.abs(dx)>Math.abs(dy)*1.8&&dt<700&&MAIN.includes(view)){const b=document.querySelector('nav [data-view="home"]');if(b)b.click()}},{passive:true});
+  document.addEventListener("touchcancel",()=>{t0=null},{passive:true});
+})();
 try{render()}catch(e){openFail()}
 if(S.onb===0)obShow();
 (function(){
