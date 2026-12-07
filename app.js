@@ -577,7 +577,7 @@ const IC_SPARK=SVGO+'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5
 const IC_WARN=SVGO+'<path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>';
 const IC_ARDN=SVGO+'<path d="M12 4v14"/><path d="M6 12l6 6 6-6"/></svg>',IC_ARUP=SVGO+'<path d="M12 20V6"/><path d="M6 12l6-6 6 6"/></svg>',IC_REP=SVGO+'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/></svg>',IC_CHEV=SVGO+'<path d="M9 6l6 6-6 6"/></svg>';
 $("rmin").innerHTML=IC_ARDN;$("rmout").innerHTML=IC_ARUP;$("rmrec").innerHTML=IC_REP;$("rmst").innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10H12z"/><path d="M14 2.2V10h7.8A10 10 0 0 0 14 2.2z"/></svg>';$("rmbu").innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm3 4v2h10V8zm0 4v2h10v-2zm0 4v1.5h6V16z"/></svg>';
-$("tpbell").insertAdjacentHTML("afterbegin",IC_BELL);{const p=themePref();applyTheme(p==="dark",false);syncAppr();nemRender();curInit();$("dtg").setAttribute("aria-checked",DEC?"true":"false");syncNoti();syncAuth();lockInit();setTimeout(dailyNoti,1500)}$("tpic").innerHTML=IC_WALLET;$("tphs").innerHTML=IC_SPARK;
+$("tpbell").insertAdjacentHTML("afterbegin",IC_BELL);{const p=themePref();applyTheme(p==="dark",false);syncAppr();nemRender();curInit();$("dtg").setAttribute("aria-checked",DEC?"true":"false");syncNoti();syncAuth();lockInit();setTimeout(dailyNoti,1500)}$("tpic").innerHTML=IC_WALLET;
 function buildNotes(){
   const m=$("month").value,now=mk(new Date()),sal=salOf(m),out=[];
   if(S.sals[m]===undefined&&m<=now)out.push({t:"warn",x:"Non hai ancora inserito lo stipendio di "+mLong(m).toLowerCase()+"."});
@@ -593,14 +593,6 @@ function renderTop(){
   keys.forEach(k=>{if(k<=m)bal+=salOf(k)-sum(k,i=>i.s==="paid")});
   $("tpbal").textContent=S.hide?"•••• "+SYM:eur2(bal);
   $("tpeye").innerHTML=S.hide?IC_EYEOFF:IC_EYE;$("tpeye").setAttribute("aria-label",S.hide?"Mostra il saldo":"Nascondi il saldo");
-  const pct=sal>0?Math.round(tot/sal*100):null;
-  $("tpbd").textContent=pct===null?"–":pct+"% usato";
-  $("tpav").textContent=eur2(free);$("tpav").classList.toggle("dn",free<0);
-  $("tplim").textContent=sal>0?eur2(sal):"–";
-  const f=$("tpfill");f.style.width=Math.min(100,pct||0)+"%";f.classList.toggle("over",pct!==null&&pct>100);
-  const st=$("tpst"),bad=sal>0&&tot>sal;
-  st.classList.toggle("bad",bad);
-  st.innerHTML=(bad?IC_WARN:IC_OK)+"<span>"+(sal<=0?"Imposta lo stipendio del mese in Entrate reali":bad?"Hai superato il limite mensile di "+eur2(tot-sal):"Sei dentro il limite mensile")+"</span>";
   const n=buildNotes().length,bd=$("tpbdg");bd.textContent=n;bd.hidden=!n}
 function openNotes(){
   modal={kind:"notes"};
