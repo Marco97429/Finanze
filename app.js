@@ -324,12 +324,7 @@ function renderRec(){
 function renderInc(){
   const ins=S.rec.filter(r=>r.t==="in"),fi=rFilt(ins);
   $("rinc").innerHTML=fi.length?recGroups(fi,"i"):`<li class="empty">${ins.length?"Nessun movimento trovato.":"Nessuna entrata ricorrente."}</li>`}
-function rUi(){$("rsb").classList.toggle("on",!!(rf.q||"").trim())}
-function rSClose(){const r=$("rsr");if(r&&!r.hidden){r.hidden=true;$("rq").blur();$("rsb").setAttribute("aria-expanded","false")}}
-document.addEventListener("click",e=>{const T=e.target;if(!T.closest||$("v-ricorrenti").hidden)return;
-  if(!T.closest("#rsr")&&!T.closest("[data-rsearch]"))rSClose();
-  if(T.closest("[data-rsearch]")){const r=$("rsr"),op=r.hidden;r.hidden=!op;$("rsb").setAttribute("aria-expanded",String(op));if(op)$("rq").focus();else $("rq").blur();return}
-});
+function rUi(){$("rsf").classList.toggle("on",!!(rf.q||"").trim())}
 document.addEventListener("input",e=>{if(e.target.id==="rq"){rf.q=e.target.value;rUi();renderRec()}});
 const MOPT=Array.from({length:60},(_,i)=>{const d=new Date(2026,i,1),n=new Intl.DateTimeFormat("it-IT",{month:"long",year:"numeric"}).format(d);return `<option value="${mk(d)}">${n[0].toUpperCase()+n.slice(1)}</option>`}).join("");
 const IC_DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>';
@@ -692,12 +687,7 @@ function renderGroups(all){
   const rows=g=>g.map(i=>i.id==editId?editRow(i):expRow(i)).join("");
   return `<li class="dg"><ul class="dgl">${rows(its.slice().sort(srt))}</ul></li>`}
 ["spslot","rslot"].forEach(id=>{const sl=document.getElementById(id),h=sl&&sl.parentNode;if(!sl||!window.ResizeObserver)return;new ResizeObserver(()=>{const w=sl.firstElementChild?sl.firstElementChild.offsetWidth:0;if(w)h.style.setProperty("--pw",w+"px")}).observe(sl)});
-function spUi(){$("spsb").classList.toggle("on",!!(spf.q||"").trim())}
-function spSClose(){const r=$("spsr");if(r&&!r.hidden){r.hidden=true;$("spq").blur();$("spsb").setAttribute("aria-expanded","false")}}
-document.addEventListener("click",e=>{const T=e.target;if(!T.closest||$("v-spese").hidden)return;
-  if(!T.closest("#spsr")&&!T.closest("[data-spsearch]"))spSClose();
-  if(T.closest("[data-spsearch]")){const r=$("spsr"),op=r.hidden;r.hidden=!op;$("spsb").setAttribute("aria-expanded",String(op));if(op)$("spq").focus();else $("spq").blur();return}
-});
+function spUi(){$("spsf").classList.toggle("on",!!(spf.q||"").trim())}
 document.addEventListener("input",e=>{if(e.target.id==="spq"){spf.q=e.target.value;spUi();render()}});
 function render(){
   const m=$("month").value, sal=salOf(m);
