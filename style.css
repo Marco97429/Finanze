@@ -579,3 +579,4 @@ html.onb header.hdr,html.onb nav,html.onb #pill{display:none!important}html.onb 
 html,body{overscroll-behavior-x:none}
 .rmimpc .rmr{margin-top:0}
 .rmset .rmr{margin-top:12px}
+.hdr nav button[data-add]{font-size:13px;gap:5px;padding:10px 0 9px;color:var(--ink)}.hdr nav button[data-add] svg{width:28px;height:28px}.hdr nav button[data-add] span{overflow:visible}@media (max-width:380px){.hdr nav button[data-add]{font-size:12.5px}}
