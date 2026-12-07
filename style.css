@@ -571,3 +571,8 @@ html.onb header.hdr,html.onb nav,html.onb #pill{display:none!important}html.onb 
 .xmin .xic{width:44px;height:44px;border-radius:50%}.xmin .xic .cem{font-size:22px}.xmin .xcat{text-transform:uppercase;font-size:12px;letter-spacing:.04em;font-weight:500}.xmin .xdd{font-size:12.5px}.dgl>.row.xmin{padding:12px 0}
 .xcr{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 1px}.xcr .xcat{margin:0;min-width:0;flex:0 1 auto}.xcr .rtg{flex:none;margin-left:0}.xl.xsw .xcr .xcat{margin:0}
 .rmset .rmc.big{width:56px;height:56px}.rmset .rmc.big svg{width:26px;height:26px}.rmset .rmt{flex-direction:column;justify-content:center}
+.bdl .xmin{display:flex;align-items:center;gap:12px;padding:9px 0}.bdl .xmin .xic{flex:none}.bdl .xmin .xl{display:flex;flex-direction:column;align-items:flex-start;text-align:left;flex:1 1 0;width:0;min-width:0;overflow:hidden}.bdl .xmin .xn{max-width:100%}.bdl .xmin .xr2{flex:none}.bdl .xmin .xn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcc .bav{margin-top:8px}.bcc .bln{margin-top:8px}.bcc .bbar{margin-top:16px}.bcc .bal{margin-top:10px}
+.bgrid{grid-template-columns:1fr}.bgrid .bcard{padding:14px 16px}.bgrid .bbig b{font-size:28px}
+.bbar{height:8px;background:rgba(255,255,255,.08)}.bbar i{background:linear-gradient(90deg,#3a8fa3,#7fd6e8)}.bbar i.over{background:linear-gradient(90deg,#d65a4f,#f0877c)}.bcc .bbar{margin-top:16px}
+.bcc .tpbd{white-space:nowrap;flex:none}.bcc .bav>span:first-child{min-width:0}
