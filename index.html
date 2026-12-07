@@ -94,12 +94,15 @@ input,select,button{background:#f4f7fc}
       <div class="tpst" id="tpst"></div>
     </div>
     <div class="card rmv">
-      <h2>Registra movimento</h2>
+      <h2>Visualizza movimenti</h2>
       <div class="rmg">
         <button type="button" class="rmt in" data-view="entrate"><span class="rmc" id="rmin"></span><b>Entrate</b></button>
         <button type="button" class="rmt out" data-view="spese"><span class="rmc" id="rmout"></span><b>Uscite</b></button>
       </div>
-      <button type="button" class="rmr" data-view="ricorrenti"><span class="rmc rec" id="rmrec"></span><b>Ricorrenti</b><span class="rmch" id="rmch"></span></button>
+      <button type="button" class="rmr" data-view="ricorrenti"><span class="rmc rec" id="rmrec"></span><b>Ricorrenti</b></button>
+    </div>
+    <div class="card rmv rmset" style="margin-top:12px">
+      <button type="button" class="rmr" data-view="impostazioni"><span class="rmc rec" id="rmset"></span><b>Impostazioni</b></button>
     </div>
   </section>
 
@@ -177,7 +180,7 @@ input,select,button{background:#f4f7fc}
 
   <section id="v-ricorrenti" hidden>
         <div class="card">
-      <div class="sph rph"><small class="eyebrow rt">Movimenti ricorrenti</small><div class="spslot" id="rslot"></div></div>
+      <div class="sph rph"><h1 class="gh sph1">Movimenti ricorrenti</h1><div class="spslot" id="rslot"></div></div>
       <label class="rsf" id="rsf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="rq" placeholder="Cerca un movimento" aria-label="Cerca un movimento" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
       <div class="rsec"><span>Entrate</span></div>
       <ul id="rinc"></ul>
